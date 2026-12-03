@@ -86,7 +86,7 @@ def predict(reading: SensorReading) -> PredictionOut:
             detail="Modèle non chargé : lancez python -m maintai.train puis redémarrez l'API",
         )
     result = predictor.predict(reading.model_dump())
-    # TODO sprint 2 : écrire le relevé et le résultat dans le journal (log_prediction, settings.predictions_log)
+    log_prediction(get_settings().predictions_log, reading.model_dump(), result)
     return PredictionOut(**result)
 
 
