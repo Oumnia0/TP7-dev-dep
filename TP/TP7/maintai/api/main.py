@@ -4,7 +4,10 @@ Lancement : uvicorn maintai.api.main:app --reload
 """
 import time  # noqa: F401  (sprint 2)
 from contextlib import asynccontextmanager
+from urllib import request, response
 
+from django.conf.locale import ms
+from django.template import response
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -50,6 +53,12 @@ async def log_requests(request: Request, call_next):
     """Chaque requête : une ligne dans le journal et un passage dans les compteurs."""
     # TODO sprint 2 : mesurer la durée de call_next avec time.perf_counter(), en millisecondes,
     #   l'ajouter aux compteurs (stats.record) et écrire la ligne « GET /health 200 0.7 ms » (logger.info)
+    start = time.perf_counter()
+    response = await call_next(request)
+    ms = (time.perf_counter() - start) * 1000
+    stats.record(response.status_code, ms)
+    logger.info("%s %s %d %.1f ms", request.method, request.url.path, response.status_code, ms)
+    return response
     response = await call_next(request)
     return response
 

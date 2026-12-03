@@ -52,6 +52,18 @@ def test_hotter_machines_drift_on_temperature_only():
     assert not any(r["drift"] for f, r in report.items() if f != "temperature_c")
 
 
+def test_constant_reference_detects_a_changed_mean():
+    reference = make_dataset(100, seed=0)
+    current = reference.copy()
+    reference["temperature_c"] = 10
+    current["temperature_c"] = 11
+
+    report = drift_report(reference, current)
+
+    assert report["temperature_c"]["drift"]
+    assert report["temperature_c"]["shift"] == float("inf")
+
+
 def test_drift_command_exit_code(settings_env, capsys):
     log = settings_env / "logs" / "predictions.jsonl"
     log.parent.mkdir(exist_ok=True)
