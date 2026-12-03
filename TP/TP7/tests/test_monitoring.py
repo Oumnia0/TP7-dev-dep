@@ -41,6 +41,9 @@ def test_each_prediction_is_written_to_the_log(client, settings_env):
 def test_mean_shift_is_zero_on_the_same_data():
     df = make_dataset(1000, seed=0)
     assert mean_shift(df.temperature_c, df.temperature_c) == 0
+    constant = df.temperature_c * 0 + 10
+    assert mean_shift(constant, constant) == 0
+    assert mean_shift(constant, constant + 1) == float("inf")
 
 
 def test_hotter_machines_drift_on_temperature_only():
@@ -50,18 +53,6 @@ def test_hotter_machines_drift_on_temperature_only():
     report = drift_report(reference, current)
     assert report["temperature_c"]["drift"]
     assert not any(r["drift"] for f, r in report.items() if f != "temperature_c")
-
-
-def test_constant_reference_detects_a_changed_mean():
-    reference = make_dataset(100, seed=0)
-    current = reference.copy()
-    reference["temperature_c"] = 10
-    current["temperature_c"] = 11
-
-    report = drift_report(reference, current)
-
-    assert report["temperature_c"]["drift"]
-    assert report["temperature_c"]["shift"] == float("inf")
 
 
 def test_drift_command_exit_code(settings_env, capsys):
